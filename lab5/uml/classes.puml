@@ -1,0 +1,51 @@
+@startuml
+skinparam monochrome true
+skinparam dpi 180
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam linetype ortho
+skinparam nodesep 75
+skinparam ranksep 60
+hide circle
+
+abstract class Participant {
+  + {abstract} run() : int
+  + ~Participant()
+}
+class Horse {
+  - options_ : Options
+  + Horse(options : const Options&)
+  + run() : int
+}
+class RaceConsole {
+  - options_ : Options
+  + RaceConsole(options : const Options&)
+  + run() : int
+}
+class RaceSession {
+  - fd_, consoleFd_ : int
+  - block_ : SharedBlock*
+  - owner_ : bool
+  - path_ : string
+  + snapshot() : RaceState
+  + join() : int
+  + leave(lane : int) : void
+  + start(force : bool) : bool
+  + waitStart() : bool
+  + advance(lane : int) : bool
+  + stop() : void
+  + waitFinish(milliseconds : int) : bool
+}
+Participant <|-- Horse
+Horse ..> RaceSession : uses
+RaceConsole ..> RaceSession : uses
+Horse -[hidden]right- RaceConsole
+note bottom of RaceSession
+  Реализация находится в librace.so.
+  SharedBlock содержит RaceState,
+  два мьютекса, семафор и два события.
+  Показаны основные поля и методы.
+end note
+@enduml
